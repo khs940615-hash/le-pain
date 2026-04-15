@@ -257,7 +257,138 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================
-     8. CSR 카운터 애니메이션
+     8. 제품 검색
+     ========================================== */
+  const PRODUCTS = [
+    { emoji: '🥖', name: '클래식 바게트',    desc: '겉은 바삭, 속은 촉촉한 프랑스식 정통 바게트',         price: '₩4,500',  badge: 'best' },
+    { emoji: '🥐', name: '버터 크루아상',    desc: '프랑스산 버터 결층이 살아있는 정통 크루아상',          price: '₩3,900',  badge: 'best' },
+    { emoji: '🍞', name: '통밀 식빵',        desc: '국내산 통밀 100% 건강한 하루의 시작',                 price: '₩7,800',  badge: 'best' },
+    { emoji: '🫓', name: '사워도우 캄파뉴',  desc: '72시간 저온 발효, 깊고 풍부한 풍미의 원형 빵',        price: '₩14,000', badge: 'best' },
+    { emoji: '🍩', name: '시나몬 롤',        desc: '달콤한 시나몬 필링과 크림치즈 글레이즈',              price: '₩5,200',  badge: 'sold' },
+    { emoji: '🧆', name: '치아바타',         desc: '올리브유 풍미 가득, 샌드위치에 딱 좋은 이탈리아 빵',  price: '₩4,400',  badge: null  },
+    { emoji: '🍓', name: '딸기 크림 파이',   desc: '봄 한정 국내산 딸기와 생크림 레이어드',               price: '₩6,800',  badge: 'new'  },
+    { emoji: '🍵', name: '말차 앙금빵',      desc: '일본산 말차와 국산 팥 앙금의 조화',                   price: '₩4,800',  badge: 'new'  },
+    { emoji: '🌸', name: '벚꽃 오믈렛빵',   desc: '봄 벚꽃 에디션, 부드러운 생크림 가득',               price: '₩5,900',  badge: 'new'  },
+    { emoji: '🧇', name: '오트밀 통밀빵',    desc: '오트밀과 씨앗이 가득, 든든한 건강빵',                 price: '₩9,200',  badge: 'new'  },
+    { emoji: '🥯', name: '허니 베이글',      desc: '국내산 꿀을 넣어 구운 쫄깃한 베이글',                 price: '₩4,200',  badge: 'new'  },
+    { emoji: '🍋', name: '레몬 파운드케이크', desc: '상큼한 레몬 제스트와 글레이즈, 촉촉한 파운드',       price: '₩13,500', badge: 'new'  },
+  ];
+
+  const BADGE_LABELS = { best: '베스트', new: '신상', sold: '품절' };
+  const BADGE_CLASSES = { best: 'best', new: 'new', sold: 'sold' };
+
+  const searchOverlay  = document.getElementById('searchOverlay');
+  const searchInput    = document.getElementById('searchInput');
+  const searchClearBtn = document.getElementById('searchClearBtn');
+  const searchCloseBtn = document.getElementById('searchCloseBtn');
+  const searchBackdrop = document.getElementById('searchBackdrop');
+  const searchTags     = document.getElementById('searchTags');
+  const searchResultsGrid = document.getElementById('searchResultsGrid');
+  const searchEmpty    = document.getElementById('searchEmpty');
+  const searchOpenBtn  = document.getElementById('searchOpenBtn');
+
+  if (searchOverlay) {
+    const openSearch = () => {
+      searchOverlay.hidden = false;
+      requestAnimationFrame(() => {
+        searchOverlay.classList.add('search-overlay--open');
+      });
+      document.body.style.overflow = 'hidden';
+      searchInput.focus();
+    };
+
+    const closeSearch = () => {
+      searchOverlay.classList.remove('search-overlay--open');
+      setTimeout(() => {
+        searchOverlay.hidden = true;
+        searchInput.value = '';
+        searchClearBtn.hidden = true;
+        renderResults('');
+      }, 300);
+      document.body.style.overflow = '';
+    };
+
+    const renderResults = (query) => {
+      const q = query.trim().toLowerCase();
+
+      // 카운트 표시 영역 정리
+      const existingCount = searchResultsGrid.previousElementSibling;
+      if (existingCount?.classList.contains('search-overlay__count')) {
+        existingCount.remove();
+      }
+
+      if (!q) {
+        searchResultsGrid.innerHTML = '';
+        searchEmpty.hidden = true;
+        searchTags.style.display = '';
+        return;
+      }
+
+      searchTags.style.display = 'none';
+
+      const matched = PRODUCTS.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.desc.toLowerCase().includes(q)
+      );
+
+      searchEmpty.hidden = matched.length > 0;
+      searchResultsGrid.innerHTML = matched.map(p => {
+        const badgeHTML = p.badge
+          ? `<span class="search-result-card__badge search-result-card__badge--${BADGE_CLASSES[p.badge]}">${BADGE_LABELS[p.badge]}</span>`
+          : '';
+        return `
+          <button class="search-result-card" type="button">
+            <div class="search-result-card__emoji">${p.emoji}</div>
+            <div class="search-result-card__info">
+              ${badgeHTML}
+              <div class="search-result-card__name">${p.name}</div>
+              <div class="search-result-card__desc">${p.desc}</div>
+              <div class="search-result-card__price">${p.price}</div>
+            </div>
+          </button>`;
+      }).join('');
+
+      if (matched.length > 0) {
+        const countEl = document.createElement('p');
+        countEl.className = 'search-overlay__count';
+        countEl.innerHTML = `<strong>${matched.length}개</strong>의 상품을 찾았습니다.`;
+        searchResultsGrid.before(countEl);
+      }
+    };
+
+    searchOpenBtn?.addEventListener('click', openSearch);
+    searchCloseBtn.addEventListener('click', closeSearch);
+    searchBackdrop.addEventListener('click', closeSearch);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !searchOverlay.hidden) closeSearch();
+    });
+
+    searchInput.addEventListener('input', () => {
+      const val = searchInput.value;
+      searchClearBtn.hidden = val.length === 0;
+      renderResults(val);
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchClearBtn.hidden = true;
+      renderResults('');
+      searchInput.focus();
+    });
+
+    searchTags.querySelectorAll('.search-tag').forEach(tag => {
+      tag.addEventListener('click', () => {
+        searchInput.value = tag.textContent;
+        searchClearBtn.hidden = false;
+        renderResults(tag.textContent);
+        searchInput.focus();
+      });
+    });
+  }
+
+  /* ==========================================
+     9. CSR 카운터 애니메이션
      ========================================== */
   const counters = document.querySelectorAll('.csr-stat__num[data-count]');
 

@@ -260,6 +260,41 @@ body {
   justify-content: center;
 }
 
+.header__text-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-ko);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-primary);
+  transition: background var(--transition), color var(--transition);
+  white-space: nowrap;
+}
+
+.header__text-btn:hover {
+  background: var(--color-brand-pale);
+  color: var(--color-brand-dark);
+}
+
+.header__text-btn--cart .header__cart-badge {
+  position: static;
+  width: auto;
+  padding: 0 5px;
+  height: 16px;
+  background: var(--color-brand);
+  color: #fff;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* 햄버거 (모바일) */
 .header__hamburger {
   display: none;
